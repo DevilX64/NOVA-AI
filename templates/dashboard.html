@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA AI | Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #050816;
+            color: white;
+        }
+
+        header {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e3a8a;
+            background: #0b1025;
+        }
+
+        .logo {
+            color: #38bdf8;
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: 4px;
+        }
+
+        .logout {
+            padding: 10px 18px;
+            background: #7c3aed;
+            color: white;
+            border-radius: 10px;
+            text-decoration: none;
+        }
+
+        main {
+            padding: 30px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            color: #38bdf8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            padding: 25px;
+            background: linear-gradient(
+                145deg, #111c3b, #17102e
+            );
+            border: 1px solid #334b91;
+            border-radius: 18px;
+            box-shadow: 0 0 15px #2563eb22;
+            transition: 0.25s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 25px #3b82f655;
+        }
+
+        .card h2 {
+            color: #a78bfa;
+        }
+
+        .status {
+            color: #4ade80;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 15px;
+            }
+
+            main {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">NOVA AI</div>
+    <a class="logout" href="/logout">Logout</a>
+</header>
+
+<main>
+
+    <section class="welcome">
+        <h1>Welcome, {{ username }}!</h1>
+        <p>Global Disaster Intelligence System</p>
+        <p class="status">● NOVA SYSTEM ONLINE</p>
+    </section>
+
+    <section class="grid">
+
+    <div class="card"
+    onclick="window.location.href='/global-monitoring'">
+        <h2>🌍 Global Monitoring</h2>
+        <p>Monitor natural disasters worldwide.</p>
+        <button>View Live Events →</button>
+    </div>
+
+        <div class="card" onclick="window.location.href='/disaster-alerts'">
+            <h2>🚨 Disaster Alerts</h2>
+            <p>View worldwide disaster warnings and alert levels.</p>
+            <button>View Alerts →</button>
+        </div>
+
+        <div class="card" onclick="window.location.href='/risk-analysis'">
+            <h2>📊 Risk Analysis</h2>
+            <p>Analyse regional disaster risks using available data.</p>
+            <button>Analyse Risk →</button>
+        </div>
+
+        <div class="card" onclick="window.location.href='/assistant'">
+            <h2>🤖 NOVA AI Assistant</h2>
+            <p>Your intelligent disaster assistance module.</p>
+            <p class="status">● AI ONLINE</p>
+            <button>Start Conversation →</button>
+        </div>
+
+        <div class="card" onclick="window.location.href='/live-map'"
+            style="cursor: pointer;">
+            <h2>📡 Live Disaster Map</h2>
+            <p>Explore global disasters through the NOVA AI intelligence radar.</p>
+            <p class="status">● RADAR SYSTEM</p>
+            <button>Open Global Radar →</button>
+        </div>
+
+        <div class="card" 
+            onclick="window.location.href='/emergency-preparedness'"
+            style="cursor: pointer;">
+
+            <h2>🛡️ Emergency Preparedness</h2>
+
+            <p>
+            Prepare for natural disasters with emergency
+            checklists, safety guidance and response planning.
+            </p>
+
+            <p class="status">● SYSTEM ONLINE</p>
+
+            <button>Open Preparedness Centre →</button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    NOVA AI © 2026 | Global Disaster Intelligence
+</footer>
+
+</body>
+</html>

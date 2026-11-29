@@ -1,0 +1,204 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA AI | Emergency Preparedness</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #050816;
+            color: #eaf4ff;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 20px;
+            background: #0b1025;
+            border: 1px solid #334b91;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #111c3b, #17102e);
+            border: 1px solid #334b91;
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            color: #38bdf8;
+        }
+
+        .card p {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        button {
+            background: #172554;
+            color: white;
+            border: 1px solid #38bdf8;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        .checklist label {
+            display: block;
+            margin: 13px 0;
+            color: #cbd5e1;
+        }
+
+        input[type="checkbox"] {
+            margin-right: 9px;
+            accent-color: #38bdf8;
+        }
+
+        .progress {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+        .back {
+            margin-bottom: 20px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="back" onclick="location.href='/dashboard'">
+        ← Back to Dashboard
+    </button>
+
+    <header>
+        <h1>🛡️ NOVA AI | Emergency Preparedness</h1>
+        <p class="subtitle">
+            Prepare today. Respond smarter tomorrow.
+        </p>
+        <p>Disaster readiness and emergency safety centre.</p>
+    </header>
+
+    <div class="grid">
+
+        <div class="card checklist">
+            <h2>🎒 Emergency Kit</h2>
+            <p>Track essential emergency supplies.</p>
+
+            <label><input type="checkbox" class="kit"> Drinking water</label>
+            <label><input type="checkbox" class="kit"> Non-perishable food</label>
+            <label><input type="checkbox" class="kit"> First-aid supplies</label>
+            <label><input type="checkbox" class="kit"> Flashlight and batteries</label>
+            <label><input type="checkbox" class="kit"> Essential medicines</label>
+            <label><input type="checkbox" class="kit"> Important documents</label>
+            <label><input type="checkbox" class="kit"> Power bank</label>
+            <label><input type="checkbox" class="kit"> Emergency contact list</label>
+
+            <p class="progress" id="progress">0 / 8 completed</p>
+        </div>
+
+        <div class="card">
+            <h2>🌎 Earthquake Safety</h2>
+            <p>
+                • Drop, Cover and Hold On.<br>
+                • Stay away from windows.<br>
+                • Protect your head and neck.<br>
+                • Move outside only when shaking stops and it is safe.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>🌊 Flood Safety</h2>
+            <p>
+                • Follow official evacuation instructions.<br>
+                • Move to higher ground when advised.<br>
+                • Never walk or drive through floodwater.<br>
+                • Keep away from electrical hazards.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>🌀 Cyclone Safety</h2>
+            <p>
+                • Follow official weather warnings.<br>
+                • Stay indoors in a secure room.<br>
+                • Keep emergency supplies ready.<br>
+                • Avoid damaged power lines and flooded areas.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>📞 Emergency Contacts</h2>
+            <p>
+                India Emergency Response: <strong>112</strong><br>
+                Fire and Rescue: <strong>101</strong><br>
+                Ambulance: <strong>108</strong>
+            </p>
+            <p>Use locally verified emergency services and follow official instructions.</p>
+        </div>
+
+        <div class="card">
+            <h2>👨‍👩‍👧 Family Emergency Plan</h2>
+            <p>
+                • Choose a family meeting point.<br>
+                • Keep an out-of-area contact.<br>
+                • Share evacuation arrangements.<br>
+                • Plan for children, older adults and pets.
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        const kitItems = document.querySelectorAll(".kit");
+        const progress = document.getElementById("progress");
+
+        function updateProgress() {
+            const completed = [...kitItems]
+                .filter(item => item.checked).length;
+
+            progress.textContent =
+                completed + " / " + kitItems.length + " completed";
+        }
+
+        kitItems.forEach(item => {
+            item.addEventListener("change", updateProgress);
+        });
+    </script>
+
+</body>
+</html>

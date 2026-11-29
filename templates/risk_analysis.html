@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NOVA AI | Risk Analysis</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #080b18;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #00d9ff;
+            text-shadow: 0 0 15px #00d9ff;
+        }
+
+        .panel {
+            background: #111a30;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 15px;
+            border: 1px solid #8a2be2;
+            box-shadow: 0 0 15px #8a2be233;
+        }
+
+        input {
+            width: 90%;
+            max-width: 400px;
+            padding: 13px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #00d9ff;
+            background: #19243b;
+            color: white;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 20px;
+            background: #00d9ff;
+            color: #080b18;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 18px;
+            background: #19243b;
+            border-radius: 10px;
+        }
+
+        .note {
+            color: #aab8d0;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📊 NOVA AI — Risk Analysis</h1>
+
+    <p>Regional Natural Disaster Risk Assessment</p>
+
+    <div class="panel">
+
+        <h2>Analyse a Location</h2>
+
+        <p>Enter a city or location to analyse available weather information.</p>
+
+        <input
+            type="text"
+            id="location"
+            placeholder="Enter city name (e.g. Guwahati)"
+        >
+
+        <br>
+
+        <button onclick="analyseRisk()">Analyse Risk</button>
+
+        <div id="result">
+            Your risk assessment will appear here.
+        </div>
+
+        <p class="note">
+            Risk estimates are informational and are not official emergency warnings
+            or guaranteed disaster predictions.
+        </p>
+
+    </div>
+
+    <script>
+        async function analyseRisk() {
+
+            const location =
+                document.getElementById("location").value.trim();
+
+            const result = document.getElementById("result");
+
+            if (!location) {
+                result.textContent = "Please enter a location.";
+                return;
+            }
+
+            result.textContent = "Analysing available weather data...";
+
+            try {
+
+                const response = await fetch(
+                    "/api/risk-analysis?location=" +
+                    encodeURIComponent(location)
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Analysis unavailable");
+                }
+
+                result.replaceChildren();
+
+                const heading = document.createElement("h3");
+                heading.textContent = data.location;
+
+                const risk = document.createElement("p");
+                risk.textContent = "Weather Risk: " + data.risk_level;
+
+                const explanation = document.createElement("p");
+                explanation.textContent = data.explanation;
+
+                result.append(heading, risk, explanation);
+
+            } catch (error) {
+
+                result.textContent =
+                    "Unable to complete analysis: " + error.message;
+
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NOVA AI | Disaster Alerts</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #080b18;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #00d9ff;
+            text-shadow: 0 0 15px #00d9ff;
+        }
+
+        .panel {
+            background: #111a30;
+            padding: 22px;
+            border-radius: 15px;
+            border: 1px solid #8a2be2;
+            margin-top: 25px;
+        }
+
+        .alert {
+            background: #19243b;
+            padding: 17px;
+            margin-top: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #888;
+        }
+
+        .red { border-left-color: #ff3333; }
+        .orange { border-left-color: #ff9900; }
+        .green { border-left-color: #00ff88; }
+
+        .alert h3 {
+            color: #00d9ff;
+        }
+
+        button {
+            background: #00d9ff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 8px;
+            background: #19243b;
+            color: white;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🚨 NOVA AI — Disaster Alert Centre</h1>
+    <p>Worldwide Natural Disaster Warnings</p>
+
+    <div class="panel">
+
+        <h2>Latest Disaster Alerts</h2>
+
+        <label for="filter">Filter by alert level:</label>
+        <br>
+
+        <select id="filter" onchange="loadAlerts()">
+            <option value="ALL">All Alerts</option>
+            <option value="RED">Red Alerts</option>
+            <option value="ORANGE">Orange Alerts</option>
+            <option value="GREEN">Green Alerts</option>
+        </select>
+
+        <button onclick="loadAlerts()">Refresh Alerts</button>
+
+        <p id="status">Loading alerts...</p>
+
+        <div id="alertList"></div>
+
+    </div>
+
+    <script>
+
+        async function loadAlerts() {
+
+            const list = document.getElementById("alertList");
+            const status = document.getElementById("status");
+            const filter = document.getElementById("filter").value;
+
+            status.textContent = "Checking disaster alerts...";
+            list.innerHTML = "";
+
+            try {
+
+                const response = await fetch("/api/disasters");
+                const data = await response.json();
+
+                if (!response.ok || data.status !== "success") {
+                    throw new Error("Alert data unavailable");
+                }
+
+                const filtered = data.events.filter(event => {
+
+                    const level = String(event.alert_level).toUpperCase();
+
+                    return filter === "ALL" || level === filter;
+
+                });
+
+                status.textContent =
+                    filtered.length + " matching alerts found.";
+
+                if (filtered.length === 0) {
+                    list.textContent = "No matching alerts returned by GDACS.";
+                    return;
+                }
+
+                filtered.forEach(event => {
+
+                    const level = String(event.alert_level).toUpperCase();
+
+                    let cssClass = "";
+
+                    if (level === "RED") {
+                        cssClass = "red";
+                    } else if (level === "ORANGE") {
+                        cssClass = "orange";
+                    } else if (level === "GREEN") {
+                        cssClass = "green";
+                    }
+
+                    const card = document.createElement("div");
+                    card.className = "alert " + cssClass;
+
+                    const title = document.createElement("h3");
+                    title.textContent = event.title;
+
+                    const type = document.createElement("p");
+                    type.textContent = "Disaster: " + event.type;
+
+                    const country = document.createElement("p");
+                    country.textContent = "Country: " + event.country;
+
+                    const alert = document.createElement("p");
+                    alert.textContent = "Alert Level: " + level;
+
+                    const date = document.createElement("p");
+                    date.textContent = "Reported: " + event.date;
+
+                    card.append(title, type, country, alert, date);
+                    list.appendChild(card);
+
+                });
+
+            } catch (error) {
+
+                status.textContent =
+                    "Unable to retrieve disaster alerts.";
+
+            }
+        }
+
+        loadAlerts();
+
+    </script>
+
+</body>
+</html>

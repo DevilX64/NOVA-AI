@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA AI | Global Monitoring</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #080b18;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #00d9ff;
+            text-shadow: 0 0 15px #00d9ff;
+        }
+
+        .panel {
+            background: #111a30;
+            border: 1px solid #00d9ff;
+            border-radius: 15px;
+            padding: 22px;
+            margin-top: 25px;
+            box-shadow: 0 0 15px #00d9ff33;
+        }
+
+        .event {
+            background: #19243b;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 12px;
+        }
+
+        .event h3 {
+            color: #00d9ff;
+        }
+
+        button {
+            background: #00d9ff;
+            color: #080b18;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 22px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .status {
+            color: #9aa9c5;
+        }
+
+        .event-counter {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #101c35, #241344);
+            border: 1px solid #8a2be2;
+            box-shadow: 0 0 18px #8a2be255;
+            text-align: center;
+        }
+
+        .event-counter h1 {
+            font-size: 45px;
+            color: #00d9ff;
+            margin: 5px;
+            text-shadow: 0 0 15px #00d9ff;
+        }
+
+        .event-counter p {
+            color: #b8c5df;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🌍 NOVA AI — Global Monitoring</h1>
+    <p>Worldwide Natural Disaster Intelligence</p>
+
+    <div class="panel">
+        <h2>Live Disaster Events</h2>
+
+        <div class="event-counter">
+            <h1 id="eventCount">0</h1>
+            <p>Total Reported Events</p>
+        </div>
+
+        <p id="status" class="status">Connecting to global data...</p>
+
+        <button onclick="loadDisasters()">Refresh Events</button>
+
+        <div id="events"></div>
+    </div>
+
+    <script>
+        async function loadDisasters() {
+            const status = document.getElementById("status");
+            const eventsBox = document.getElementById("events");
+
+            status.textContent = "Loading disaster information...";
+            eventsBox.innerHTML = "";
+
+            try {
+                const response = await fetch("/api/disasters");
+                const data = await response.json();
+
+                if (!response.ok || data.status !== "success") {
+                    throw new Error("Disaster data unavailable");
+                }
+
+                status.textContent =
+                    "Total disaster events: " + data.total_events;
+                document.getElementById("eventCount").textContent =
+                    data.total_events;
+
+                if (data.events.length === 0) {
+                    eventsBox.textContent = "No events returned by the provider.";
+                    return;
+                }
+
+                data.events.forEach(event => {
+                    const card = document.createElement("div");
+                    card.className = "event";
+
+                    const title = document.createElement("h3");
+                    title.textContent = event.title;
+
+                    const type = document.createElement("p");
+                    type.textContent = "Type: " + event.type;
+
+                    const country = document.createElement("p");
+                    country.textContent = "Country: " + event.country;
+
+                    const alert = document.createElement("p");
+                    alert.textContent = "Alert Level: " + event.alert_level;
+
+                    const level = String(event.alert_level).toUpperCase();
+
+                    if (level === "RED") {
+                        alert.style.color = "#ff3333";
+                    } else if (level === "ORANGE") {
+                        alert.style.color = "#ff9900";
+                    } else if (level === "GREEN") {
+                        alert.style.color = "#00ff88";
+                    } else {
+                        alert.style.color = "#aaaaaa";
+                    }
+
+                    const date = document.createElement("p");
+                    date.textContent = "Date: " + event.date;
+
+                    card.append(title, type, country, alert, date);
+                    eventsBox.appendChild(card);
+                });
+
+            } catch (error) {
+                status.textContent =
+                    "Unable to load disaster events. Please try again.";
+            }
+        }
+
+        // Load disaster information immediately
+        loadDisasters();
+
+        // Automatically refresh every 5 minutes
+        setInterval(loadDisasters, 5 * 60 * 1000);
+
+    </script>
+
+</body>
+</html>

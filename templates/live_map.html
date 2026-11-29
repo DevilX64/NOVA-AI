@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NOVA AI | Global Disaster Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #010309;
+            color: #e5f4ff;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        .topbar {
+            min-height: 65px;
+            background: #050812;
+            border-bottom: 1px solid #16445c;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand {
+            color: #38e5ff;
+            font-size: 19px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 12px #00bfff;
+        }
+
+        .brand span {
+            color: #a78bfa;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            background: #071827;
+            color: #38e5ff;
+            border: 1px solid #087da5;
+            padding: 10px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #10334b;
+            box-shadow: 0 0 12px #008cbd;
+        }
+
+        .status {
+            color: #35ef9c;
+            font-size: 12px;
+        }
+
+        .layout {
+            display: flex;
+            height: calc(100vh - 65px);
+        }
+
+        .sidebar {
+            width: 285px;
+            min-width: 260px;
+            background: #050812;
+            border-right: 1px solid #16445c;
+            padding: 16px;
+            overflow-y: auto;
+            z-index: 5;
+        }
+
+        .section-title {
+            color: #38d9ff;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #091626, #100b20);
+            border: 1px solid #17435e;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 11px;
+        }
+
+        .stat-card small {
+            color: #91a9c2;
+            font-size: 10px;
+        }
+
+        .stat-number {
+            color: #38e5ff;
+            font-size: 27px;
+            font-weight: bold;
+            margin-top: 7px;
+            text-shadow: 0 0 12px #009dff;
+        }
+
+        .event-list {
+            margin-top: 22px;
+        }
+
+        .event-item {
+            background: #080f1c;
+            border: 1px solid #18334b;
+            border-left: 3px solid #38d9ff;
+            padding: 11px;
+            margin-bottom: 9px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .event-item:hover {
+            background: #10243a;
+        }
+
+        .event-item strong {
+            font-size: 12px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .event-item small {
+            color: #91a9c2;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .message {
+            color: #91a9c2;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .globe-area {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            background:
+                radial-gradient(
+                    circle at center,
+                    #071629 0%,
+                    #020713 48%,
+                    #010309 100%
+                );
+            overflow: hidden;
+        }
+
+        #globeViz {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-label {
+            position: absolute;
+            top: 17px;
+            left: 18px;
+            z-index: 3;
+            background: rgba(2, 9, 20, .9);
+            border: 1px solid #087da5;
+            padding: 12px;
+            border-radius: 6px;
+            color: #38e5ff;
+            font-size: 11px;
+            letter-spacing: 1px;
+            pointer-events: none;
+        }
+
+        .legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 3;
+            background: rgba(2, 9, 20, .95);
+            border: 1px solid #087da5;
+            border-radius: 7px;
+            padding: 13px;
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        .legend div {
+            margin-top: 9px;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 9px currentColor;
+        }
+
+        .red {
+            background: #ff3030;
+            color: #ff3030;
+        }
+
+        .orange {
+            background: #ff922e;
+            color: #ff922e;
+        }
+
+        .yellow {
+            background: #ffe34d;
+            color: #ffe34d;
+        }
+
+        .green {
+            background: #27ed91;
+            color: #27ed91;
+        }
+
+        .cyan {
+            background: #38d9ff;
+            color: #38d9ff;
+        }
+
+        .details-panel {
+            position: absolute;
+            top: 75px;
+            right: 18px;
+            z-index: 4;
+            width: 245px;
+            max-width: calc(100% - 36px);
+            background: rgba(3, 12, 25, .96);
+            border: 1px solid #087da5;
+            border-radius: 8px;
+            padding: 15px;
+            display: none;
+            box-shadow: 0 0 20px rgba(0, 190, 255, .15);
+        }
+
+        .details-panel h3 {
+            color: #38e5ff;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .details-panel p {
+            color: #b5c9dc;
+            font-size: 11px;
+            line-height: 1.7;
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .close-details {
+            float: right;
+            border: none;
+            background: transparent;
+            color: #ff7474;
+            padding: 0;
+            font-size: 17px;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                overflow: auto;
+            }
+
+            .layout {
+                height: auto;
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                max-height: 360px;
+            }
+
+            .globe-area {
+                height: 65vh;
+                min-height: 400px;
+                flex: none;
+            }
+
+            .brand {
+                font-size: 14px;
+            }
+
+            .details-panel {
+                top: 60px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="brand">
+        NOVA AI <span>| GLOBAL INTELLIGENCE RADAR</span>
+    </div>
+
+    <div class="top-actions">
+        <span class="status">● SYSTEM ONLINE</span>
+
+        <button onclick="location.href='/dashboard'">
+            Dashboard
+        </button>
+
+        <button onclick="loadDisasters()">
+            ↻ Refresh
+        </button>
+    </div>
+
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="section-title">
+            GLOBAL INTELLIGENCE
+        </div>
+
+        <div class="stat-card">
+            <small>REPORTED DISASTER EVENTS</small>
+            <div class="stat-number" id="totalEvents">--</div>
+        </div>
+
+        <div class="stat-card">
+            <small>HIGH ALERT EVENTS</small>
+            <div class="stat-number" id="redEvents">--</div>
+        </div>
+
+        <div class="stat-card">
+            <small>DATA SOURCE</small>
+            <div style="color:#a78bfa;margin-top:8px;">
+                GDACS GLOBAL SYSTEM
+            </div>
+        </div>
+
+        <div class="event-list">
+
+            <div class="section-title">
+                DETECTED EVENTS
+            </div>
+
+            <div id="eventList" class="message">
+                Connecting to disaster network...
+            </div>
+
+        </div>
+
+        <p class="message" id="lastUpdated">
+            Waiting for data...
+        </p>
+
+        <p class="message">
+            Data supplied by GDACS. This is an information
+            tool, not an official emergency warning system.
+        </p>
+
+    </aside>
+
+    <main class="globe-area">
+
+        <div class="map-label">
+            🌍 GLOBAL 3D DISASTER TRACKING SYSTEM
+        </div>
+
+        <div id="globeViz"></div>
+
+        <div class="details-panel" id="detailsPanel">
+
+            <button class="close-details"
+                    onclick="closeDetails()">×</button>
+
+            <h3>DISASTER INTELLIGENCE</h3>
+
+            <p id="detailTitle">Event</p>
+            <p id="detailCountry"></p>
+            <p id="detailType"></p>
+            <p id="detailAlert"></p>
+            <p id="detailDate"></p>
+            <p id="detailCoordinates"></p>
+
+        </div>
+
+        <div class="legend">
+
+            <strong style="color:#38e5ff;">
+                THREAT ZONES
+            </strong>
+
+            <div><span class="dot red"></span>Red Alert</div>
+            <div><span class="dot orange"></span>Orange Alert</div>
+            <div><span class="dot yellow"></span>Yellow Alert</div>
+            <div><span class="dot green"></span>Green Alert</div>
+            <div><span class="dot cyan"></span>Other / Unknown</div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- 3D Globe Libraries -->
+<script src="https://unpkg.com/globe.gl"></script>
+
+<script>
+
+    const globeElement = document.getElementById("globeViz");
+
+    let globe;
+    let globeReady = false;
+    let disasterEvents = [];
+
+    const markerData = [];
+    const ringData = [];
+
+    // Initialize the 3D Earth
+
+   function initializeGlobe() {
+
+    if (typeof Globe === "undefined") {
+        document.getElementById("eventList").textContent =
+            "3D globe library could not load. Check your internet connection.";
+        return;
+    }
+
+    const continentLabels = [
+        { lat: 5, lng: -20, text: "AFRICA", size: 1.5 },
+        { lat: 50, lng: 15, text: "EUROPE", size: 1.5 },
+        { lat: 45, lng: 90, text: "ASIA", size: 1.5 },
+        { lat: -25, lng: 135, text: "AUSTRALIA", size: 1.5 },
+        { lat: 40, lng: -100, text: "NORTH AMERICA", size: 1.5 },
+        { lat: -15, lng: -60, text: "SOUTH AMERICA", size: 1.5 },
+        { lat: -80, lng: 0, text: "ANTARCTICA", size: 1.5 }
+    ];
+
+    let countryLabels = [];
+    let stateLabels = [];
+    let currentLabelLevel = "";
+    let stateDataLoaded = false;
+    let stateDataLoading = false;
+
+    globe = Globe()(globeElement)
+
+        .globeImageUrl(
+            "https://unpkg.com/three-globe/example/img/earth-dark.jpg"
+        )
+
+        .backgroundColor("#010309")
+        .showAtmosphere(true)
+        .atmosphereColor("#168cff")
+        .atmosphereAltitude(0.16)
+
+        .labelsData(continentLabels)
+        .labelLat(d => d.lat)
+        .labelLng(d => d.lng)
+        .labelText(d => d.text)
+        .labelSize(d => d.size)
+        .labelColor(() => "#ffffff")
+        .labelDotRadius(0)
+        .labelIncludeDot(false)
+        .labelAltitude(0.015)
+        .labelResolution(2)
+
+        .pointsData(markerData)
+        .pointLat(d => d.lat)
+        .pointLng(d => d.lng)
+        .pointColor(d => d.color)
+        .pointAltitude(0.025)
+        .pointRadius(d => d.radius)
+        .pointResolution(12)
+
+        .ringsData(ringData)
+        .ringLat(d => d.lat)
+        .ringLng(d => d.lng)
+        .ringColor(d => d.color)
+        .ringMaxRadius(3)
+        .ringPropagationSpeed(2)
+        .ringRepeatPeriod(1100)
+
+        .onPointClick(point => {
+            selectEvent(point);
+        });
+
+    globe.width(globeElement.clientWidth);
+    globe.height(globeElement.clientHeight);
+
+    globe.pointOfView({
+        lat: 20,
+        lng: 0,
+        altitude: 2.5
+    });
+
+    const controls = globe.controls();
+
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.35;
+    controls.enableDamping = true;
+    controls.minDistance = 105;
+    controls.maxDistance = 450;
+
+    function updateGeographicLabels() {
+
+    const altitude = globe.pointOfView().altitude;
+
+    let nextLevel;
+
+    if (altitude > 1.55) {
+        nextLevel = "continents";
+    } else if (altitude > 0.65) {
+        nextLevel = "countries";
+    } else {
+        nextLevel = "states";
+    }
+
+    if (nextLevel === currentLabelLevel) return;
+
+    currentLabelLevel = nextLevel;
+
+    if (nextLevel === "continents") {
+        globe.labelsData(continentLabels);
+    }
+
+    else if (nextLevel === "countries") {
+        globe.labelsData(countryLabels);
+    }
+
+    else if (nextLevel === "states") {
+
+        if (stateLabels.length > 0) {
+            globe.labelsData(stateLabels);
+        } else {
+            globe.labelsData(countryLabels);
+        }
+
+        if (!stateDataLoaded && !stateDataLoading) {
+            loadStateLabels();
+        }
+    }
+}
+
+    function loadStateLabels() {
+
+    stateDataLoading = true;
+
+    fetch(
+        "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_label_points.geojson"
+    )
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("State dataset download failed");
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        stateLabels = data.features
+    .filter(feature =>
+        feature.geometry &&
+        feature.geometry.type === "Point" &&
+        feature.properties
+    )
+    .filter((feature, index) => index % 15 === 0)
+    .map(feature => {
+
+        const properties = feature.properties;
+        const coordinates = feature.geometry.coordinates;
+
+        return {
+            text: properties.name_en ||
+                  properties.name ||
+                  properties.NAME,
+            lng: coordinates[0],
+            lat: coordinates[1],
+            size: 0.38
+        };
+
+    })
+    .filter(item =>
+        item.text &&
+        Number.isFinite(item.lat) &&
+        Number.isFinite(item.lng)
+    )
+    .slice(0,100);
+
+        stateDataLoading = false;
+
+        if (globe.pointOfView().altitude <= 0.65) {
+            globe.labelsData(stateLabels);
+        }
+
+        console.log(
+            "NOVA AI: State labels loaded:",
+            stateLabels.length
+        );
+
+    })
+    .catch(error => {
+
+        stateDataLoading = false;
+
+        console.error(
+            "NOVA AI state labels error:",
+            error
+        );
+
+    });
+}
+
+    controls.addEventListener("change", updateGeographicLabels);
+
+    fetch(
+        "https://raw.githubusercontent.com/vasturiano/globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson"
+    )
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Country data could not be downloaded");
+        }
+        return response.json();
+    })
+    .then(data => {
+
+        countryLabels = data.features
+            .filter(feature =>
+                feature.properties &&
+                feature.properties.ADMIN &&
+                feature.bbox
+            )
+            .map(feature => {
+
+                const bounds = feature.bbox;
+
+                return {
+                    text: feature.properties.ADMIN,
+                    lng: (bounds[0] + bounds[2]) / 2,
+                    lat: (bounds[1] + bounds[3]) / 2,
+                    size: 0.48
+                };
+            });
+
+        updateGeographicLabels();
+
+        console.log(
+            "NOVA AI: Country labels loaded:",
+            countryLabels.length
+        );
+
+    })
+    .catch(error => {
+        console.error("NOVA AI country labels error:", error);
+    });
+
+    globeReady = true;
+}
+
+    // Responsive globe
+
+    window.addEventListener("resize", () => {
+
+        if (globeReady) {
+            globe.width(globeElement.clientWidth);
+            globe.height(globeElement.clientHeight);
+        }
+
+    });
+
+    // Convert GeoJSON coordinates
+
+    function getCoordinates(value) {
+
+        if (!Array.isArray(value)) return null;
+
+        if (
+            value.length >= 2 &&
+            typeof value[0] === "number" &&
+            typeof value[1] === "number"
+        ) {
+
+            const longitude = value[0];
+            const latitude = value[1];
+
+            if (
+                longitude >= -180 &&
+                longitude <= 180 &&
+                latitude >= -90 &&
+                latitude <= 90
+            ) {
+                return {
+                    lat: latitude,
+                    lng: longitude
+                };
+            }
+
+            return null;
+        }
+
+        for (const item of value) {
+
+            const result = getCoordinates(item);
+
+            if (result) return result;
+
+        }
+
+        return null;
+    }
+
+    // Threat colour classification
+
+    function getColor(level) {
+
+        const value = String(level || "").toLowerCase();
+
+        if (value.includes("red")) {
+            return "#ff3030";
+        }
+
+        if (value.includes("orange")) {
+            return "#ff922e";
+        }
+
+        if (value.includes("yellow")) {
+            return "#ffe34d";
+        }
+
+        if (value.includes("green")) {
+            return "#27ed91";
+        }
+
+        return "#38d9ff";
+    }
+
+    // Show selected disaster information
+
+    function selectEvent(event) {
+
+        globe.pointOfView({
+
+            lat: event.lat,
+            lng: event.lng,
+            altitude: 0.65
+
+        }, 1200);
+
+        document.getElementById("detailTitle").textContent =
+            "Event: " + event.title;
+
+        document.getElementById("detailCountry").textContent =
+            "Country: " + event.country;
+
+        document.getElementById("detailType").textContent =
+            "Type: " + event.type;
+
+        document.getElementById("detailAlert").textContent =
+            "Alert Level: " + event.alert_level;
+
+        document.getElementById("detailDate").textContent =
+            "Date: " + event.date;
+
+        document.getElementById("detailCoordinates").textContent =
+            "Coordinates: " +
+            event.lat.toFixed(2) + ", " +
+            event.lng.toFixed(2);
+
+        document.getElementById("detailsPanel").style.display =
+            "block";
+
+    }
+
+    function closeDetails() {
+
+        document.getElementById("detailsPanel").style.display =
+            "none";
+
+    }
+
+    // Build the event list
+
+    function buildEventList(events) {
+
+        const list = document.getElementById("eventList");
+
+        list.replaceChildren();
+
+        events.forEach(event => {
+
+            const item = document.createElement("div");
+
+            item.className = "event-item";
+
+            item.style.borderLeftColor = event.color;
+
+            const heading = document.createElement("strong");
+
+            heading.textContent = event.title;
+
+            const details = document.createElement("small");
+
+            details.textContent =
+                event.country + " | " +
+                event.type + " | " +
+                event.alert_level;
+
+            item.appendChild(heading);
+            item.appendChild(details);
+
+            item.addEventListener("click", () => {
+
+                selectEvent(event);
+
+            });
+
+            list.appendChild(item);
+
+        });
+
+        if (events.length === 0) {
+
+            list.textContent =
+                "No disaster events with usable coordinates.";
+
+        }
+
+    }
+
+    // Fetch live GDACS data
+
+    async function loadDisasters() {
+
+        const list = document.getElementById("eventList");
+
+        list.textContent =
+            "Scanning global disaster network...";
+
+        try {
+
+            const response = await fetch("/api/disasters");
+
+            if (!response.ok) {
+
+                throw new Error("Disaster API error");
+
+            }
+
+            const data = await response.json();
+
+            if (data.status !== "success") {
+
+                throw new Error(
+                    data.message || "Unable to load disaster data."
+                );
+
+            }
+
+            disasterEvents = data.events || [];
+
+            markerData.length = 0;
+            ringData.length = 0;
+
+            let redCount = 0;
+
+            disasterEvents.forEach(event => {
+
+                const position =
+                    getCoordinates(event.coordinates);
+
+                if (!position) return;
+
+                const color = getColor(event.alert_level);
+
+                if (
+                    String(event.alert_level)
+                        .toLowerCase()
+                        .includes("red")
+                ) {
+                    redCount++;
+                }
+
+                const item = {
+
+                    title: event.title || "Unknown event",
+
+                    country: event.country || "Unknown",
+
+                    type: event.type || "Unknown",
+
+                    alert_level:
+                        event.alert_level || "Unknown",
+
+                    date: event.date || "Unknown",
+
+                    lat: position.lat,
+
+                    lng: position.lng,
+
+                    color: color,
+
+                    radius: 0.45
+
+                };
+
+                markerData.push(item);
+
+                ringData.push(item);
+
+            });
+
+            if (globeReady) {
+
+                globe.pointsData(markerData);
+
+                globe.ringsData(ringData);
+
+            }
+
+            buildEventList(markerData);
+
+            document.getElementById("totalEvents").textContent =
+                disasterEvents.length;
+
+            document.getElementById("redEvents").textContent =
+                redCount;
+
+            document.getElementById("lastUpdated").textContent =
+                "Last updated: " +
+                new Date().toLocaleTimeString("en-IN");
+
+        } catch (error) {
+
+            list.textContent =
+                "Unable to retrieve disaster data. Check your connection.";
+
+            console.error("NOVA RADAR ERROR:", error);
+
+        }
+
+    }
+
+    // Start system
+
+    initializeGlobe();
+
+    loadDisasters();
+
+    // Automatic refresh every five minutes
+
+    setInterval(loadDisasters, 300000);
+
+</script>
+
+</body>
+</html>
