@@ -105,6 +105,7 @@ def health():
         }), 503
 
 
+initialize_database_pool()
 if __name__ == "__main__":
-    initialize_database_pool()
+    
     app.run(host="0.0.0.0", port=5000, debug=False)
