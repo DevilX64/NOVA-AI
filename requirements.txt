@@ -6,3 +6,4 @@ Werkzeug
 requests
 APScheduler
 openai
+gunicon
